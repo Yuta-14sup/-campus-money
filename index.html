@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Money</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Campus Money</h1>
+        <p>大学生のお金の使い方を共有しよう</p>
+    </header>
+<div id="toast" class="toast"></div>
+    <main>
+
+        <div class="month-select">
+            <label for="month">表示する月：</label>
+            <input type="month" id="month" onchange="updateDisplay()">
+        </div>
+
+        <section class="summary">
+            <h2>今月の収支</h2>
+
+            <div class="money-card">
+                <p>今月の収入</p>
+                <h3 id="income">0円</h3>
+            </div>
+
+            <div class="money-card">
+                <p>今月の支出</p>
+                <h3 id="expense">0円</h3>
+            </div>
+
+            <div class="money-card">
+                <p>今月の残金</p>
+                <h3 id="balance">0円</h3>
+            </div>
+        </section>
+
+        <!-- 収支記録 -->
+        <section class="input-section">
+            <h2>収支を記録する</h2>
+
+            <select id="type">
+                <option value="income">収入</option>
+                <option value="expense">支出</option>
+            </select>
+
+            <select id="category">
+                <option value="食費">食費</option>
+            </select>
+
+            <input type="number" id="amount" placeholder="金額を入力（円）">
+
+            <button onclick="addTransaction()">登録する</button>
+        </section>
+
+        <!-- 月間予算 -->
+        <section class="budget-section">
+            <h2>月間予算を設定する</h2>
+
+            <div class="budget-input">
+                <label for="budgetCategory">カテゴリー</label>
+
+                <select id="budgetCategory">
+                    <option value="食費">食費</option>
+                    <option value="交通費">交通費</option>
+                    <option value="娯楽費">娯楽費</option>
+                    <option value="生活費">生活費</option>
+                    <option value="交際費">交際費</option>
+                    <option value="ファッション">ファッション</option>
+                </select>
+
+                <label for="budgetAmount">月間予算（円）</label>
+                <input type="number" id="budgetAmount" placeholder="新しい予算金額を入力">
+
+                <button onclick="saveBudget()">予算を設定する</button>
+                <button onclick="deleteBudget()">予算を削除する</button>
+            </div>
+
+            <div id="budgetDisplay" class="budget-display">
+                <h3>予算の状況</h3>
+
+                <p>設定した予算：<span id="budgetLimit">0円</span></p>
+                <p>現在の使用額：<span id="budgetUsed">0円</span></p>
+                <p>残りの予算：<span id="budgetRemaining">0円</span></p>
+
+                <div class="budget-bar">
+                    <div id="budgetProgress"></div>
+                </div>
+
+                <p id="budgetMessage"></p>
+            </div>
+        </section>
+      <!-- 今月の節約目標 -->
+        <section class="saving-goal-section">
+            <h2>今月の節約目標</h2>
+
+            <div class="saving-goal-input">
+                <label for="savingGoalAmount">月間支出目標（円）</label>
+                <input type="number" id="savingGoalAmount" placeholder="例：50000">
+
+                <button onclick="saveSavingGoal()">目標を設定する</button>
+                <button onclick="deleteSavingGoal()">目標を削除する</button>
+            </div>
+
+            <div class="saving-goal-display">
+                <p>設定した目標：<span id="savingGoalLimit">0円</span></p>
+                <p>現在の支出：<span id="savingGoalUsed">0円</span></p>
+                <p>残りの金額：<span id="savingGoalRemaining">0円</span></p>
+
+                <div class="budget-bar">
+                    <div id="savingGoalProgress"></div>
+                </div>
+
+                <p id="savingGoalMessage"></p>
+            </div>
+        </section>
+        <!-- 取引履歴 -->
+        <section>
+            <h2>取引履歴</h2>
+            <ul id="history"></ul>
+        </section>
+
+        <!-- 支出グラフ -->
+        <section class="chart-section">
+            <h2>支出の内訳</h2>
+            <canvas id="expenseChart"></canvas>
+        </section>
+<!-- 月別収支比較 -->
+<section class="comparison-section">
+    <h2>月別収支比較</h2>
+
+<div class="comparison-cards">
+
+    <div class="comparison-card">
+        <p>先月の収入</p>
+        <h3 id="lastMonthIncome">0円</h3>
+    </div>
+
+    <div class="comparison-card">
+        <p>今月の収入</p>
+        <h3 id="thisMonthIncome">0円</h3>
+    </div>
+
+    <div class="comparison-card">
+        <p>先月の支出</p>
+        <h3 id="lastMonthExpense">0円</h3>
+    </div>
+
+    <div class="comparison-card">
+        <p>今月の支出</p>
+        <h3 id="thisMonthExpense">0円</h3>
+    </div>
+
+</div>
+
+ <div class="comparison-result">
+    <p id="incomeComparisonMessage">収入を比較しています</p>
+    <p id="expenseComparisonMessage">支出を比較しています</p>
+    <p id="balanceComparisonMessage">収支を比較しています</p>
+</div>
+</section>
+<!-- 月別収支推移グラフ -->
+<section class="trend-section">
+    <h2>月別収支推移</h2>
+    <p>毎月のお金の動きを確認できます。</p>
+
+    <div class="trend-chart-container">
+        <canvas id="trendChart"></canvas>
+    </div>
+</section>
+    </main>
+
+    <!-- 削除確認画面 -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <h3>取引を削除しますか？</h3>
+            <p>削除したデータは元に戻せません。</p>
+
+            <div class="modal-buttons">
+                <button id="cancelDelete">キャンセル</button>
+                <button id="confirmDelete">削除する</button>
+            </div>
+        </div>
+    </div>
+    <!-- データ復元の確認画面 -->
+<div id="restoreModal" class="modal">
+    <div class="modal-content">
+        <h3>データを復元しますか？</h3>
+
+        <p>
+            現在のデータはバックアップの内容で上書きされます。
+            この操作は元に戻せません。
+        </p>
+
+        <div class="modal-buttons">
+            <button id="cancelRestore">キャンセル</button>
+            <button id="confirmRestore">復元する</button>
+        </div>
+    </div>
+</div>
+<!-- データのバックアップ・復元 -->
+<section class="backup-section">
+    <h2>データ管理</h2>
+    <p>取引履歴や予算などのデータを保存・復元できます。</p>
+
+    <button onclick="exportData()">データをバックアップ</button>
+
+    <label for="importFile">バックアップデータを復元</label>
+    <input type="file" id="importFile" accept=".json">
+    <button onclick="importData()">データを復元する</button>
+</section>
+    <footer>
+        <p>Campus Money</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
