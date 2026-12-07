@@ -444,13 +444,13 @@ function updateChart(monthlyTransactions) {
             datasets: [{
                 data: values,
                 backgroundColor: [
-    "#8B6B4F",
-    "#B58B63",
-    "#D6BFA5",
-    "#A88A68",
-    "#6B4F3A",
-    "#C9AD8C",
-    "#E8DED0"
+    "#8B4513",
+    "#D97706",
+    "#EAB308",
+    "#65A30D",
+    "#0D9488",
+    "#2563EB",
+    "#9333EA"
 ],
                 borderWidth: 2,
                 borderColor: "#ffffff"
